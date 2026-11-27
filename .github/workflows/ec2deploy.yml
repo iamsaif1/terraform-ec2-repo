@@ -8,7 +8,7 @@ permissions:
     contents: read
 
 jobs:
-    oidc-test:
+    OIDC-Authentication:
         runs-on: ubuntu-latest
 
         steps:
@@ -24,7 +24,8 @@ jobs:
             - name: Verify OIDC
               run: aws sts get-caller-identity
     
-    terraform: 
+    terraform:
+        needs: OIDC-Authentication
         name: Create EC2 Instance with Terraform
         runs-on: ubuntu-latest
 
