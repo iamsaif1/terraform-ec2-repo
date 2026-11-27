@@ -1,0 +1,51 @@
+name: Authenticate with OIDC and Deploy EC2 Instance via Github Action
+on:
+    push:
+        branches:
+            - main
+permissions:
+    id-token: write
+    contents: read
+
+jobs:
+    oidc-test:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v4
+
+            - name: Authenticate OIDC Credentials
+              uses: aws-actions/aws-configure-credentials@v4
+              with:
+                aws-region: ${{ secrets.AWS_REGION }}
+                role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
+
+            - name: Verify OIDC
+              run: aws sts get-caller-identity
+    
+    terraform: 
+        name: Create EC2 Instance with Terraform
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Set Up Terraform
+              uses: hashicorp/setup-terraform@v3
+              with:
+                terraform_version: 1.13.1
+
+            - name: Check Format Terraform 
+              working-directory: ./ec2-infra
+              run: terraform fmt -check -recursive
+            
+            - name: Terraform Init
+              working-directory: ./ec2-infra
+              run: terraform init
+            
+            - name: Terraform Plan
+              working-directory: ./ec2-infra
+              run: terraform plan
+            
+            - name: Terraform Apply
+              working-directory: ./ec2-infra
+              run: terraform apply -auto-approve -no-color
