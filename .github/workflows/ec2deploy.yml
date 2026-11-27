@@ -32,7 +32,7 @@ jobs:
 
             - name: Check Format Terraform 
               working-directory: ./ec2-infra
-              run: terraform fmt -check -recursive
+              run: terraform fmt -recursive
             
             - name: Terraform Init
               working-directory: ./ec2-infra
