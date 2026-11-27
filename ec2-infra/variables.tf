@@ -9,7 +9,7 @@ variable "environment" {
   type        = string
   default     = "Prod"
 }
-variable "ec2-prefix" {
+variable "ec2_prefix" {
   description = "To be Added before EC2 name"
   type        = string
   default     = "saif"
